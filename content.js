@@ -6,23 +6,42 @@
   const SHAME_PHRASE = "I'm a dummy";
 
   let reminderInterval = null;
+  let playBlocker = null;
 
   function isOnShorts() {
     return window.location.pathname.startsWith('/shorts');
   }
 
-  function pauseAllVideos() {
+  function blockPlayback() {
+    // Kill any existing blocker first
+    unblockPlayback();
+
+    // Pause everything now
     document.querySelectorAll('video').forEach((v) => v.pause());
+
+    // Intercept any play attempts while overlay is showing
+    playBlocker = (e) => {
+      e.target.pause();
+    };
+    document.addEventListener('play', playBlocker, true);
+  }
+
+  function unblockPlayback() {
+    if (playBlocker) {
+      document.removeEventListener('play', playBlocker, true);
+      playBlocker = null;
+    }
   }
 
   function removeOverlay() {
     const existing = document.getElementById(OVERLAY_ID);
     if (existing) existing.remove();
+    unblockPlayback();
   }
 
   function showOverlay() {
     removeOverlay();
-    pauseAllVideos();
+    blockPlayback();
 
     const overlay = document.createElement('div');
     overlay.id = OVERLAY_ID;
