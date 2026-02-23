@@ -3,11 +3,16 @@
 
   const REMINDER_INTERVAL_MS = 15_000;
   const OVERLAY_ID = 'shorts-blocker-overlay';
+  const SHAME_PHRASE = "I'm a dummy";
 
   let reminderInterval = null;
 
   function isOnShorts() {
     return window.location.pathname.startsWith('/shorts');
+  }
+
+  function pauseAllVideos() {
+    document.querySelectorAll('video').forEach((v) => v.pause());
   }
 
   function removeOverlay() {
@@ -17,6 +22,7 @@
 
   function showOverlay() {
     removeOverlay();
+    pauseAllVideos();
 
     const overlay = document.createElement('div');
     overlay.id = OVERLAY_ID;
@@ -32,14 +38,35 @@
     message.className = 'shorts-blocker-message';
     message.textContent = 'You opened Shorts again. Close the tab and do something better.';
 
-    const dismiss = document.createElement('button');
-    dismiss.className = 'shorts-blocker-dismiss';
-    dismiss.textContent = 'I know, I know...';
-    dismiss.addEventListener('click', () => overlay.remove());
+    const prompt = document.createElement('p');
+    prompt.className = 'shorts-blocker-prompt';
+    prompt.textContent = `Type "${SHAME_PHRASE}" to continue watching:`;
 
-    card.append(title, message, dismiss);
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'shorts-blocker-input';
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('spellcheck', 'false');
+
+    const error = document.createElement('p');
+    error.className = 'shorts-blocker-error';
+
+    input.addEventListener('input', () => {
+      const value = input.value.trim();
+      if (value === SHAME_PHRASE) {
+        overlay.remove();
+      } else if (value.length >= SHAME_PHRASE.length) {
+        error.textContent = 'Wrong. Try again.';
+        input.value = '';
+      } else {
+        error.textContent = '';
+      }
+    });
+
+    card.append(title, message, prompt, input, error);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
+    input.focus();
   }
 
   function startMonitoring() {

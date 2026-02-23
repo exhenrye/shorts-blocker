@@ -34,18 +34,33 @@
   line-height: 1.5;
 }
 
-.shorts-blocker-dismiss {
-  background: none;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 10px 24px;
+.shorts-blocker-prompt {
+  margin: 0 0 12px;
   font-size: 14px;
   color: #888;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
+  font-style: italic;
 }
 
-.shorts-blocker-dismiss:hover {
-  border-color: #999;
-  color: #555;
+.shorts-blocker-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 16px;
+  color: #333;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.shorts-blocker-input:focus {
+  border-color: #d32f2f;
+}
+
+.shorts-blocker-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #d32f2f;
+  min-height: 20px;
 }
